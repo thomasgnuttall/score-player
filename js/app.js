@@ -441,6 +441,15 @@ ui.scoreWrap.addEventListener('pointerup', (e) => {
     if (ids.length) selectNotes(ids, { add: d.shift || d.meta, anchor: ids[0] });
     return;
   }
+  // Two clicks close together in time and place make a double-click.
+  const now = performance.now();
+  if (lastTap && now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 8) {
+    lastTap = null;
+    onDoubleClick(e);
+    return;
+  }
+  lastTap = { t: now, x: e.clientX, y: e.clientY };
+  rememberSelectionForDoubleClick();
   handleClick(e, d);
 });
 
@@ -614,6 +623,61 @@ function stopPlayback() {
   clearPlaying();
   updatePlayButton();
   if (state.model) updateTime(buildPlan().start);
+}
+
+// ── Play from a point (double-click) ─────────────────────────────────────────
+// A double-click starts playback at that note, or at that point in a bar, and
+// plays to the end without looping. The selection is left as it was before the
+// double-click (its two single clicks would otherwise have changed it).
+
+let savedSelection = null;
+let lastTap = null;
+
+function rememberSelectionForDoubleClick() {
+  const sel = state.sel;
+  savedSelection = { ...sel, notes: new Set(sel.notes), bars: sel.bars ? [...sel.bars] : null };
+}
+
+/** Score time (ms) at a pointer position: a note's onset, or a point within a bar. */
+function timeAtPoint(e) {
+  const m = state.model;
+  const noteId = noteAtPoint(e);
+  if (noteId && m.firstOn.has(noteId)) return m.firstOn.get(noteId);
+  const bar = barAtPoint(e);
+  if (bar === null) return null;
+  const occ = m.occurrences.find((o) => o.measure === bar);
+  if (!occ) return null;
+  const r = barRect(state.els.measureEls.get(m.measures[bar].id)).getBoundingClientRect();
+  const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width)));
+  // Start on the first note at or after that point in the bar.
+  const t = occ.start + frac * (occ.end - occ.start);
+  const next = m.events[lowerBound(m.events, t - 1)];
+  return next && next.on < occ.end ? next.on : occ.start;
+}
+
+function onDoubleClick(e) {
+  if (!state.model) return;
+  if (savedSelection) {
+    state.sel = savedSelection;
+    savedSelection = null;
+    applySelectionClasses();
+    updateSelectionInfo();
+  }
+  const t = timeAtPoint(e);
+  if (t !== null) playFrom(t);
+}
+
+async function playFrom(t) {
+  const m = state.model;
+  const plan = { start: t, end: m.duration, loop: false, events: m.events.filter((ev) => ev.on >= t) };
+  if (neededInstruments().some((k) => !bank.loaded(k))) {
+    try { await preloadInstruments(); } catch { return; }
+  }
+  bank.ensureContext();
+  player.rate = ui.tempo.value / 100;
+  player.start(plan, t);
+  updatePlayButton();
+  animate();
 }
 
 function togglePlay() {

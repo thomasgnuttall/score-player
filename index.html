@@ -101,14 +101,30 @@
         <div id="part-list"><p class="muted">Load a score to choose a sound for each part.</p></div>
         <select id="all-instruments"><option value="">Set all parts to…</option></select>
 
-        <h2>How to select</h2>
+        <h2>Select</h2>
         <ul class="help">
           <li><b>Click a note</b> to select it.</li>
           <li><b>Shift-click</b> another note to select everything in between.</li>
           <li><b>⌘/Ctrl-click</b> to add or remove single notes.</li>
           <li><b>Drag</b> a box around notes.</li>
           <li><b>Click inside a bar</b> (away from notes) to select it; <b>shift-click</b> another bar for a range.</li>
-          <li><b>Space</b> play/pause · <b>R</b> repeat · <b>S</b> stop · <b>Esc</b> clear</li>
+          <li><b>Esc</b> clears the selection.</li>
+        </ul>
+
+        <h2>Play</h2>
+        <ul class="help">
+          <li><b>Play</b> plays the selection, or the whole piece if nothing is selected. <b>Repeat</b> loops it.</li>
+          <li><b>Double-click</b> a note or a point in a bar to play from there to the end (no loop; the selection is kept).</li>
+          <li><b>Space</b> play/pause · <b>R</b> repeat · <b>S</b> stop</li>
+          <li><b>Follow</b> pauses while you scroll and comes back after 3 s.</li>
+        </ul>
+
+        <h2>Pedal</h2>
+        <ul class="help">
+          <li>For piano sounds only. Notes still light up for their written length.</li>
+          <li><b>Auto</b>: holds notes, changing pedal with each new bass note and at every bar.</li>
+          <li><b>Score</b>: uses the pedal marks written in the file.</li>
+          <li><b>Off</b>: notes stop at their written length.</li>
         </ul>
         <p class="muted small">Click the title to change the colour theme.</p>
       </aside>

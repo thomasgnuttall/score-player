@@ -4,31 +4,69 @@ Open a MusicXML score in the browser, select notes or bars, and play or loop the
 
 It is a static site with no build step and no server. The score is read and engraved in the browser and is never uploaded. Only the engraver and the instrument samples are downloaded from public CDNs.
 
-## Features
+## How to use
 
-- **Open scores:** `.musicxml`, `.xml`, compressed `.mxl`, plus MEI and ABC. Use *Load score* or drag a file onto the page. The page opens on Liszt's *Sposalizio* (`examples/161.01_Sposalizio.musicxml`), which *Example* reloads.
-- **Sounds per part:** grand piano, electric piano, nylon, steel, clean and jazz guitar, woodwinds (piccolo, flute, recorder, oboe, cor anglais, clarinet, bassoon, saxophones) and brass (trumpet, horn, trombone, tuba). Each part gets a default from its name or MIDI program. You can change it or mute the part.
-- **Selection:**
-  - Click a note to select it.
-  - Shift-click another note to select everything between the two.
-  - ⌘/Ctrl-click to add or remove single notes.
-  - Drag a box around notes.
-  - Click inside a bar, away from the notes, to select the bar. Shift-click another bar to select a range.
-  - Type a bar range in the *Bars* boxes.
-- **Playback:**
-  - Play plays the selection, or the whole piece if nothing is selected. *Repeat* loops it without a gap.
-  - With notes selected, *Selected notes only* chooses between hearing just those notes and hearing everything that sounds in the same span.
-  - Tempo runs from 25% to 200% and can be changed while playing.
-  - *Pedal* (piano sounds only):
-    - *Auto*, the default, holds notes and changes pedal with each new note in the lowest staff and at every bar line.
-    - *Score* uses the pedal marks written in the file.
-    - *Off* plays notes at their written length.
-  - *Follow* scrolls one line at a time. If you scroll away, it waits for 3 seconds without scrolling, then returns to the music being played.
-  - Written repeats are played. Tied notes sound once.
-  - Notes light up as they sound, and the score scrolls to follow.
-- **Chord labels:** labels stacked on the same beat are spread into a readable row. *Chord labels* hides them.
-- **Themes:** two palettes from the Pitch Visualiser, Academic (default) and NiGHTS. Click the title to switch.
-- **Keys:** `Space` play/pause, `R` repeat, `S` stop, `Esc` clear selection, `+`/`-` zoom.
+### Open a score
+
+- The page opens on Liszt's *Sposalizio* (`examples/161.01_Sposalizio.musicxml`). *Example* reloads it.
+- To open your own score, use *Load score* or drag a file onto the page. It accepts `.musicxml`, `.xml`, compressed `.mxl`, MEI and ABC.
+
+### Select
+
+- **Click a note** to select it.
+- **Shift-click** another note to select everything between the two.
+- **⌘/Ctrl-click** to add or remove single notes.
+- **Drag** a box around notes.
+- **Click inside a bar**, away from the notes, to select the bar. **Shift-click** another bar to select a range.
+- Or type a range in the *Bars* boxes and press *Select*.
+- **Esc** or *Clear* removes the selection.
+
+### Play
+
+- **Play** (or `Space`) plays the selection, or the whole piece if nothing is selected. Press it again to pause.
+- **Repeat** (or `R`) loops the selection, or the whole piece, without a gap.
+- **Double-click** a note, or a point in a bar, to play from there to the end of the piece. This never loops and leaves your selection as it was. Press **Stop** (or `S`), then Play, to go back to the selection.
+- **Selected notes only:** with notes selected, choose between hearing just those notes and hearing everything that sounds in the same span.
+- **Tempo** runs from 25% to 200% and can be changed while playing. **Volume** sets the overall level.
+- Written repeats are played. Tied notes sound once. Notes light up as they sound.
+
+### Pedal
+
+The *Pedal* menu controls the sustain pedal for parts played with a piano sound. Other sounds always play notes at their written length.
+
+- **Auto** (default): holds each note and changes pedal at every new note in the lowest staff and at every bar line. Notes ring into each other, but the pedal clears when the bass moves, which suits most piano music. A note can ring for at most 8 seconds beyond its written length.
+- **Score:** uses only the pedal marks written in the file (*Ped.* … *✱*). Many files have few or none. If there are none, the status line says so.
+- **Off:** every note stops at its written length.
+
+The pedal changes only how long notes sound. Notes still light up for their written length, and when a loop restarts, notes ringing past the loop point are cut off.
+
+### Follow and view
+
+- **Follow** scrolls the score one line at a time as it plays. If you scroll away yourself, following pauses. After 3 seconds without scrolling, it returns to the music being played.
+- **Chord labels:** when a file stacks several labels on one beat, they are spread out into a readable row. Untick *Chord labels* to hide them.
+- **Zoom** with the − and + buttons, or the `-` and `+` keys.
+- **Themes:** click the title to switch between Academic (default) and NiGHTS, the palettes from the Pitch Visualiser.
+
+### Sounds per part
+
+The *Parts* panel lists each instrument in the score. Choose its sound, or mute it:
+
+- **Piano:** grand piano, a lighter piano or electric piano.
+- **Guitar:** nylon, steel, clean electric or jazz.
+- **Woodwinds:** piccolo, flute, recorder, oboe, cor anglais, clarinet, bassoon, soprano, alto, tenor and baritone sax.
+- **Brass:** trumpet, horn, trombone or tuba.
+
+Each part starts with a sound guessed from its name or MIDI program. *Set all parts to…* changes every part at once.
+
+### Keys
+
+| Key | Action |
+|---|---|
+| `Space` | Play / pause |
+| `R` | Repeat on / off |
+| `S` | Stop |
+| `Esc` | Clear selection |
+| `+` / `-` | Zoom |
 
 ## Run locally
 
@@ -41,22 +79,31 @@ python3 -m http.server 8000
 
 ## Deploy to GitHub Pages
 
-1. Push this repository to GitHub, with `main` as the default branch.
-2. In the repository, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. The workflow in `.github/workflows/pages.yml` deploys on every push to `main`. You can also run it by hand from the Actions tab.
+1. Commit and push to a **public** GitHub repository, with `main` as the default branch:
+   ```bash
+   git add -A
+   git commit -m "Score player"
+   git remote add origin https://github.com/<your-username>/score-player.git
+   git push -u origin main
+   ```
+2. On GitHub, open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Open the **Actions** tab in the row of tabs at the top of the repository (Code, Issues, Pull requests, **Actions**, …). Select **Deploy to GitHub Pages**, then click **Run workflow** on `main`. This first run is needed because the first push happened before Pages was switched on.
+4. When the run shows a green tick, the site is live at `https://<your-username>.github.io/score-player/`.
 
-The site works from a project subpath such as `https://<user>.github.io/score-player/`, because every path is relative.
+After that, **every push to `main` redeploys the site automatically**, usually within a couple of minutes. If a deploy fails, the previous version stays live, and the Actions tab shows a red ✗. If your browser shows an old version, press ⌘⇧R.
 
-If you'd rather not use Actions, choose **Deploy from a branch** with `main` and `/ (root)` instead. The `.nojekyll` file makes Pages serve the files as they are.
+If there is no Actions tab, go to **Settings → Actions → General**, allow all actions, and save.
+
+The site works from a project subpath such as `/score-player/`, because every path is relative. If you'd rather not use Actions, choose **Deploy from a branch** with `main` and `/ (root)` in step 2 instead. The `.nojekyll` file makes Pages serve the files as they are.
 
 ## How it works
 
 | File | Role |
 |---|---|
-| `js/score.js` | Loads [Verovio](https://www.verovio.org/) (WebAssembly), engraves the score to SVG and builds the playback model from Verovio's timemap: parts, bars, note events with ties merged, and bars in performance order with repeats written out. |
+| `js/score.js` | Loads [Verovio](https://www.verovio.org/) (WebAssembly), engraves the score to SVG and builds the playback model from Verovio's timemap: parts, bars, note events with ties merged, bars in performance order with repeats written out, and pedal intervals. |
 | `js/player.js` | A lookahead scheduler on the Web Audio clock. It handles seamless loops and tempo changes. |
 | `js/instruments.js` | Sampled instruments from [smplr](https://github.com/danigb/smplr): the Splendid Grand Piano, plus General MIDI soundfonts for guitar and winds. Wind samples are looped so long notes sustain. |
-| `js/app.js` | The UI, selection, highlighting and file handling. |
+| `js/app.js` | The UI, selection, playback controls, highlighting, follow and file handling. |
 | `js/themes.js` | The colour themes. |
 
 Library versions are pinned in `js/score.js` (Verovio 6.4.1) and `js/instruments.js` (smplr 1.3.0).
@@ -77,4 +124,4 @@ Library versions are pinned in `js/score.js` (Verovio 6.4.1) and `js/instruments
   - General MIDI soundfonts (MusyngKite / FluidR3) from `gleitz/midi-js-soundfonts`.
   - Splendid Grand Piano from `smpldsnds`.
   - Check their licences before any commercial use.
-- `examples/161.01_Sposalizio.musicxml` is a MuseScore.com community transcription (score 4907975) of Liszt's *Sposalizio*. The music is public domain, but check the transcription's licence before publishing this repository. The file's internal title and composer fields say "Nocturne No. 1" by Fauré; its printed credits are correct.
+- `examples/161.01_Sposalizio.musicxml`: Liszt's *Sposalizio*, a MuseScore.com community transcription (score 4907975).
