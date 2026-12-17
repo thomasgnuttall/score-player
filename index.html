@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Score Player</title>
+  <meta name="description" content="Open a MusicXML score in your browser, select notes or bars, and play or loop them with piano, guitar or wind sounds.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎼</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;500;600&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Start the large downloads while the page is still parsing -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/verovio@6.4.1/dist/verovio-module.mjs" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/verovio@6.4.1/dist/verovio.mjs" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/smplr@1.3.0/dist/index.mjs" crossorigin>
+  <link rel="preload" href="examples/161.01_Sposalizio.musicxml" as="fetch" crossorigin>
+</head>
+<body class="no-starfield no-atmosphere">
+  <div id="app">
+    <header>
+      <h1 id="title">Score Player</h1>
+      <div id="file-controls">
+        <label class="file-btn">
+          Load score
+          <input type="file" id="file-input" accept=".musicxml,.xml,.mxl,.mei,.abc" hidden>
+        </label>
+        <button class="file-btn" id="example-btn">Example</button>
+        <span id="filename" class="filename"></span>
+      </div>
+      <span id="status" class="status"></span>
+    </header>
+
+    <div id="transport" class="bar">
+      <button id="play-btn" class="tbtn primary" disabled title="Play / pause (Space)"></button>
+      <button id="stop-btn" class="tbtn" disabled title="Stop (S)"><span class="icon">■</span> Stop</button>
+      <label class="toggle-label" title="Repeat the selection, or the whole piece (R)">
+        <input type="checkbox" id="loop-toggle"> Repeat
+      </label>
+      <label class="toggle-label" title="Scroll the score to follow playback. Scrolling yourself pauses it for 3 seconds.">
+        <input type="checkbox" id="follow-toggle" checked> Follow
+      </label>
+      <label class="toggle-label" title="Sustain pedal for piano sounds. Auto changes pedal with each new bass note and at every bar; Score uses the pedal marks in the file.">
+        Pedal
+        <select id="pedal-select">
+          <option value="auto" selected>Auto</option>
+          <option value="score">Score</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <label class="toggle-label slider">
+        Tempo
+        <input type="range" id="tempo" min="25" max="200" value="100" step="5">
+        <span id="tempo-label" class="readout">100%</span>
+      </label>
+      <label class="toggle-label slider">
+        Volume
+        <input type="range" id="volume" min="0" max="150" value="80" step="1">
+      </label>
+      <span id="time" class="time">0:00.0 / 0:00.0</span>
+      <span class="spacer"></span>
+      <label class="toggle-label" title="Show chord symbols and analysis labels">
+        <input type="checkbox" id="chords-toggle" checked> Chord labels
+      </label>
+      <span class="toggle-label">
+        Zoom
+        <button id="zoom-out" class="mini" title="Zoom out (−)">−</button>
+        <button id="zoom-in" class="mini" title="Zoom in (+)">+</button>
+      </span>
+    </div>
+
+    <div id="selection-bar" class="bar">
+      <span class="label">Selection</span>
+      <span id="sel-info" class="sel-info">No score loaded</span>
+      <span class="toggle-label">
+        Bars
+        <input type="number" id="bar-from" min="1" placeholder="from">
+        –
+        <input type="number" id="bar-to" min="1" placeholder="to">
+        <button id="bar-apply" class="mini wide">Select</button>
+      </span>
+      <label class="toggle-label" title="When notes are selected: play only those notes, or everything that sounds in the same span">
+        <input type="checkbox" id="only-selected" checked> Selected notes only
+      </label>
+      <button id="clear-sel" class="mini wide" title="Clear selection (Esc)">Clear</button>
+    </div>
+
+    <div id="main">
+      <div id="score-wrap">
+        <div id="score"></div>
+        <div id="rubber" hidden></div>
+        <div id="empty-msg">
+          <p class="big">Drop a MusicXML score here</p>
+          <p>or use <em>Load score</em> (.musicxml, .xml, .mxl), or try the <em>Example</em>.</p>
+          <p class="muted">The file is read in your browser and is not uploaded anywhere.</p>
+        </div>
+      </div>
+
+      <aside id="side">
+        <h2>Parts</h2>
+        <div id="part-list"><p class="muted">Load a score to choose a sound for each part.</p></div>
+        <select id="all-instruments"><option value="">Set all parts to…</option></select>
+
+        <h2>How to select</h2>
+        <ul class="help">
+          <li><b>Click a note</b> to select it.</li>
+          <li><b>Shift-click</b> another note to select everything in between.</li>
+          <li><b>⌘/Ctrl-click</b> to add or remove single notes.</li>
+          <li><b>Drag</b> a box around notes.</li>
+          <li><b>Click inside a bar</b> (away from notes) to select it; <b>shift-click</b> another bar for a range.</li>
+          <li><b>Space</b> play/pause · <b>R</b> repeat · <b>S</b> stop · <b>Esc</b> clear</li>
+        </ul>
+        <p class="muted small">Click the title to change the colour theme.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div id="drop-overlay" class="hidden"><div>Drop to open the score</div></div>
+  <div id="loading-overlay" class="hidden"><div class="spinner"></div><div id="loading-text">Loading…</div></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
